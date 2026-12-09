@@ -1,0 +1,174 @@
+# TigerTest ORCA · 美股科技情报研究
+
+TigerTest 是聚焦**半导体周期和 AI 基础设施**的独立美股科技研究系统。它从高流动性标的中先冻结深研对象，再按证券核对财报、指引、不利事项和反证。报告给出有实证支撑的纸面计划、条件观察及证据缺口，所有账户动作限于模拟盘。
+
+[English](README_EN.md) · [研究范围](#研究范围) · [研究流程](#研究流程) · [Agent 操作指南](docs/TIGER-OPERATOR.md)
+
+## 研究范围
+
+| 主题 | 关注的问题 |
+| --- | --- |
+| 半导体周期 | 存储、逻辑、代工和设备所处的周期，近期变化如何沿产业链传导 |
+| AI 基础设施 | 算力需求、云资本开支与企业 AI 收入是否得到公开材料支持 |
+
+研究从美国上市高流动性科技股中筛选，每次最多冻结 **16 个深研对象**，并为六条科技子链、板块基准和全球宏观保留独立问题。[研究设计](docs/TIGERTEST-ARCHITECTURE.md)
+
+## 研究流程
+
+1. **冻结候选范围。** 数值筛选先固定本轮深研对象，后续资料按事先定义的问题归集。
+2. **核验逐证券证据。** 拉取登记来源的原文与附件，检查实体、时间和用途，并记录资料缺口。
+3. **应用模型与规则。** 模型处理语义与多空判断，代码检查评分、准入和风险边界。可交付的状态包括纸面计划、条件观察、模板等待和预备对象。
+4. **保存研究状态与回执。** `us-tech-intelligence-paper-v4` 为来源及模型请求增加隔离和恢复记录。运行进度可单独查看，研究完成以独立回执为准。
+
+![TigerTest 沿用的 Tiger 内核与治理架构](docs/images/diagrams/architecture.png)
+
+[数据与 Agent 管线图](docs/images/diagrams/data-pipeline.png) · [v4 可靠性与验收](docs/TIGER-V4-RELIABILITY.md) · [模拟盘验证约定](docs/PUBLIC_VERIFICATION.md)
+
+## 从哪里开始
+
+| 你的目标 | 入口 |
+| --- | --- |
+| 看一次双主题离线演示 | [快速开始](#快速开始交易内核) |
+| 用 Codex 或 Qoder 操作受控后端 | [TigerTest 对话操作指南](docs/TIGER-OPERATOR.md) |
+| 看候选、流程和风险规则 | [Python 内核](trading_system/) · [规则配置](trading_system/config.py) |
+| 看审批、角色与事件账本 | [WorkLoom 治理壳](governance/README.md) |
+
+更多设计背景、流程细节与界面见[原版项目介绍](https://github.com/geniusdapeng-collab/tigertest/blob/af17ac7277e8ea1a3d09f111ac9634f6cf23245a/README.md)。本项目仅用于技术研究和模拟验证。
+
+---
+
+<!-- WORKLOOM-AUTONOMOUS-OPERATIONS:BEGIN -->
+## 🧭 理论纲领 · AI 自主经营模式
+
+> **客户购买的不是工具，而是一家正在运行的公司。**
+> 本仓是 WorkLoom「AI 自主经营」体系的一部分；完整纲领《AI 自主经营纲领——论一个新经营范式的诞生》见 **[AI-AUTONOMOUS-OPERATIONS.md](AI-AUTONOMOUS-OPERATIONS.md)**。
+
+- **成本结构翻转**：人类公司的管理动作，是为"人不可靠"支付的三种对冲税（激励 / 层级 / 监督）；AI 自治退掉这笔税，转而为 **边界定义 + 持续评测** 付费。
+- **三个翻转**：管理对象从动机 → **边界**；经营动作从传递信息 → **分配注意力**；行业 knowhow 从"人在经验在" → **可计量资产**。
+- **责任不可自动化**：AI 不能坐牢、不能赔钱。围栏 / 人审 / 汇报 / 事件账本构成的治理层，是自治的**对价**，不是限制器。
+- **终态判据**：没有客户操作，这件事还会不会发生？"开箱即用"不够——终态是 **没开箱就在运营**：首次登录看到的是已经跑出来的业务进展与第一份汇报。
+- **自治权是挣来的**：观察 → 请示后执行 → 汇报后执行 → 全权自治，按决策域用回测证据升降档；汇报透明是自治的价格标签。
+- **度量即货币**：自治率、客户干预率、回测命中率三条曲线决定自治权扩张；模拟成功不计入自治率。
+<!-- WORKLOOM-AUTONOMOUS-OPERATIONS:END -->
+
+## 快速开始（交易内核）
+
+只通过 Codex、Qoder 等平台对话操作后端时，从 [对话操作指南](docs/TIGER-OPERATOR.md) 开始。
+Agent 会先检查环境，再按固定 CLI/MCP 提交与查询同一个任务，取得独立核验回执后汇报。
+平台配置、Qoder CLI 与桌面导入的区别见 [客户端接入指南](docs/AGENT-CLIENTS.md)；
+同一 profile 的纸面账户保持同一 state-root，日常新任务只更换逻辑幂等键。
+
+```bash
+bash scripts/setup.sh full           # Python 3.11+、Node 24+、pnpm、hash-locked 依赖+自检
+# backend-only：bash scripts/setup.sh backend
+python3 -m pytest tests/ -q          # 交易内核测试（本机实测 327 passed，2026-09-19）
+python3 main.py --demo --universe tech --top 16 --picks 5 # 离线双主题演示
+python3 main.py --universe tech --top 16 --picks 5        # TigerTest 默认焦点
+python3 main.py --universe focused --top 30 --picks 8     # 历史 120 只对照
+python3 main.py --universe full --top 30 --picks 8        # 历史全市场对照
+bash scripts/stack_setup.sh          # 全栈：+ WorkLoom 治理底座（Node≥24/Docker）
+
+# S6 复盘闭环与审批流
+python3 main.py --review-list                            # 查看 WFA 参数提案
+python3 main.py --review-approve <id>                    # 批准 → 次日生效并披露
+python3 main.py --review-reject <id> --reason "..."      # 驳回（原因必填）
+```
+
+普通非受控旧入口保留离线演示与透传语义，详见 [docs/QUICKSTART.md](docs/QUICKSTART.md)。新的 AI 研究和官网更新必须显式使用受控 CLI/MCP 和 `us-tech-intelligence-paper-v4`，按 [Agent 操作指南](docs/AGENT-CLIENTS.md) 加载仓库外受保护环境文件；模板见 [`.env.example`](.env.example)。v4 冻结两主题数值 frontier，再按六子链、板块和逐证券问题采集登记来源、原文与附件，逐目标验证实体、事件、时间和用途并冻结证据包；unknown source/model attempt 只做 append-only quarantine，保留费用预留且不重发，受影响目标最多 WAIT/AVOID。缺资料的目标保留 `null` 与缺口；搜索成功不会自动获得评分或行动资格。`us-tech-intelligence-paper-v3`、`us-public-intelligence-paper-v2`、`us-public-model-required-paper-v1` 和更早 profile 保留历史回放。v4 可靠性合同见 [TIGER-V4-RELIABILITY.md](docs/TIGER-V4-RELIABILITY.md)。
+
+TigerTest 默认用 `tech` 扫描池：半导体与 AI 基础设施两条母链的 79 只美国上市
+高流动性标的。焦点门槛为价格 ≥ $10、ADV20 ≥ $100M、历史 ≥ 260 日、ATR% ≤ 12%；
+frontier 上限 16，每个母主题至少 4 个名额。`focused`、`extended` 和 `full`
+作为历史/对照模式保留。历史 profile 继续按其冻结源码和合同读取，不能把今天的
+主题包或结果回写到旧任务。
+
+受控入口提供 `doctor / describe / run / resume / supplement / cancel / status / receipt / verify`。`resume` 只恢复同一 stopped run 的原身份、源码、策略、账户 before-state 与 deadline；`supplement` 从已核验 pending candidate 新建完整研究 admission，不复用旧证据快照或交易批准；`cancel` 只持久化调度取消请求，未知外部调用保持预留。`status` 的 `data.research_status` 分开显示流程、证据、决策和账户四轴，receipt/verify 仍必须独立通过。
+
+文本语义仍固定 `deepseek-flash` + JSON mode，官方别名于 2026-10-26 观察为 `DeepSeek-V4.1-Flash-1017`，不宣称不可变快照。每次请求使用仓库内固定官方 tokenizer 对完整序列化输入计数，并申请全部合法剩余输出窗口；thinking 由场景策略决定：清洗/舆情非思考，风险/板块叙事 high，最终多空判断 max。工具请求/Fetch/字节/轮次/时限预算与模型窗口分别管理。可选 Brave、Tavily、Exa 仅用于发现资料，不替代文本模型；官方能力见 [Models & Pricing](https://api-docs.deepseek.com/quick_start/pricing/)、[Token 用量](https://api-docs.deepseek.com/zh-cn/quick_start/token_usage/) 和 [Search & Fetch](https://api-docs.deepseek.com/guides/search/)。五个模型阶段真实完整且独立校验通过才算完成；disabled、passthrough、规则语义替代或任何失败都不能交付为成功。该配置不启用 active 实验。网站的人读研究包含为什么关注、入场/失效条件、风险及来源；资金和数值为明确标识的模拟参考，富途/老虎真实操作由人执行，实际收益只来自真实成交回报。
+
+独立来源同步/短时监测、原文证据查询和离线 100 题五类合同评测见 [情报采集指南](docs/INTELLIGENCE-ACQUISITION.md)。仓内评测是 synthetic_fixture，不代表真实供应商效果或生产 SLA。
+
+### TigerTest ORCA 空工作区
+
+```bash
+git clone https://github.com/geniusdapeng-collab/tigertest-orca.git
+cd tigertest-orca
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install --require-hashes -r requirements.lock
+```
+
+进入 `governance/` 运行 `pnpm setup`，并核对私有 `.env` 指向独立 PostgreSQL 库和独立会话密钥。用 `TIGERTEST_OWNER_EMAIL`、`TIGERTEST_OWNER_PASSWORD`、`TIGERTEST_WORKSPACE_NAME` 和 `TIGERTEST_WORKSPACE_SLUG` 注入首次开通资料，运行 `pnpm exec tsx --env-file=.env scripts/orca-init-owner.ts`。运行 `pnpm preview:all` 后，在 PC 与移动端填入同一工作区识别码和账号。首次开通会绑定已校验的交易行业包，历史账本、订单和数据订阅保留为空。客户 H5 需配置独立工作区映射与可信入口签名。
+
+| 页面 | 默认地址 |
+| --- | --- |
+| PC 工作台 | [127.0.0.1:4660](http://127.0.0.1:4660/) |
+| 移动工作台 | [127.0.0.1:4661](http://127.0.0.1:4661/) |
+| 客户服务 | [127.0.0.1:4662](http://127.0.0.1:4662/) |
+
+公开 PnL 服务入口为 `node pnl/server.mjs`，默认监听环回 4368。运行前设置私有 `TIGER_PNL_DATA_DIR` 和该实例的写入令牌。发布端须另外明确 `TIGER_PNL_URL`。控制台、行情归档页和初始账本都从空态开始。
+
+[项目改造方案](docs/ORCA.md)
+
+### 从模拟运行态到真实数据
+
+治理外壳种子完成后即进入**全模拟运行态**（演示数据 + 内置确定性模型，零外部依赖），页面顶部常显琥珀色横幅提示。点击「接入真实数据 →」进入**落地向导**（`/onboarding`）：① 环境自检（自动）→ ② 接入真实大模型（DeepSeek / Kimi / 智谱 / OpenAI 预设一键填，真实试调通过才落盘，保存即全链生效免重启）→ ③ 登记经营主体 → ④ 启用真实模式（横幅熄灭，全程五元事件留痕）。
+
+---
+
+## 面向 AI Coding Agent（治理外壳开发）
+
+以下启动和页面验证要求用于 `governance/` 治理外壳开发。仅通过 CLI/MCP 操作 Tiger 后端时，按 [对话操作指南](docs/TIGER-OPERATOR.md) 执行，无需启动治理壳或官网。
+
+治理外壳开发沿用 WorkLoom IM 底座约定：
+
+1. 进仓先读 [`governance/README.md`](governance/README.md)；全量能力清单见 `governance/docs/capability-map.md`；
+2. **首次运行 `pnpm preview:all`**（governance 目录下）从空库启动；
+3. **一键能力巡游 `pnpm agent:tour`**：环境 + 数据 + 服务 + 浏览器四层自检；
+4. **操作电脑入口**位于 `governance/packages/base/computer-use/`，包含浏览器 DOM、GUI 语义树与截图感知；先运行 `pnpm computer:preflight && pnpm computer:smoke` 核对本机依赖、权限和执行结果。目录存在不能代替运行验收，HTTP / MCP 接入见 `governance/docs/computer-use-production.md`；
+5. **验证纪律**：改完代码必跑 `pnpm suite`；发布前必跑 `pnpm release:gate`；改事件 / 号源后跑 `pnpm db:verify-chain`；UI 改动必须用浏览器能力实际打开页面截图核对。
+
+---
+
+## 文档地图
+
+| 文档 | 说明 |
+|---|---|
+| [docs/CAISHEN_README.md](docs/CAISHEN_README.md) | 交易内核完整文档 |
+| [reports/AI短线美股交易白皮书_20260730.pdf](reports/AI短线美股交易白皮书_20260730.pdf) | 交易理念白皮书（最高纪律） |
+| [docs/GOVERNANCE.md](docs/GOVERNANCE.md) | WorkLoom 治理外壳接入设计 |
+| [docs/PROJECT_INTRO.md](docs/PROJECT_INTRO.md) / [docs/PROJECT_INTRO_EN.md](docs/PROJECT_INTRO_EN.md) | 项目介绍（中文详细版 / English） |
+| [README_EN.md](README_EN.md) | English README |
+| [research/UPGRADE_PLAN_v3.md](research/UPGRADE_PLAN_v3.md) | 升级方案（已确认） |
+| [research/01_benchmark.html](research/01_benchmark.html) | 调研一：行业标杆竞品深度调研（桥水 AIA 等 9 家） |
+| [research/02_frontline.html](research/02_frontline.html) | 调研二：投资团队一线作业与 know-how 调研 |
+| [docs/AGENT_CENSUS.md](docs/AGENT_CENSUS.md) | Agent 普查（20 个 Agent/模块分类） |
+| [docs/DATA_HYGIENE.md](docs/DATA_HYGIENE.md) | 数据卫生纪律 |
+| [docs/INTELLIGENCE-ACQUISITION.md](docs/INTELLIGENCE-ACQUISITION.md) | 受控来源采集、逐目标证据、冻结包、同步/监测及离线评测 |
+| [docs/PUBLIC_VERIFICATION.md](docs/PUBLIC_VERIFICATION.md) | 模拟盘公开验证章程 |
+
+## 质量与验证
+
+在独立 Python 虚拟环境运行 `python -m pytest tests -q`。治理壳的类型、生产构建和发布门禁应使用专用测试数据库；日常启动保持真实工作区的空状态。验收边界见 [ORCA 改造方案](docs/ORCA.md)。
+
+## 合规声明
+
+本系统为技术研究与模拟验证项目：**仅模拟盘，不做真实下单**；不构成投资建议；免费行情源存在延时（已在报告中标注）。实盘交易需另行接入持牌券商并满足各市场监管要求（美股 SEC 15c3-5、A股程序化交易报备、港股 SFC）。
+
+## 许可证
+
+根项目采用 [MIT](LICENSE)，治理工作台采用 [Apache-2.0](governance/LICENSE)。
+
+## 桌面 Agent 接入（Codex / Qoder / DeepSeek Harness）
+
+完整后端研究使用 `node scripts/tiger-agent.mjs`（固定 CLI）或
+`node scripts/tiger-agent-mcp.mjs`（独立 STDIO MCP）。通过
+`node scripts/tiger-agent-config.mjs --client codex` 生成 Codex 本机项目配置，默认只读；
+Qoder CLI 与 DSH 分别选择 `--client qoder` 和 `--client dsh`。
+给外层 Agent 的流程见 [TIGER-OPERATOR.md](docs/TIGER-OPERATOR.md)，
+客户端接入与真实模型条件见 [AGENT-CLIENTS.md](docs/AGENT-CLIENTS.md)。
+
+原 `node scripts/workloom-agent.mjs list` 和 `node scripts/workloom-agent-mcp.mjs`
+保留通用能力目录；目录中的仓库只读能力不会因此获得完整研究执行权限。
+
+`list` 证明仓内接口声明可发现；可调用性与结果验证须按实际环境、提交和运行回执分别取证。治理壳的自动导览见 `governance/docs/capabilities.auto.md`，缺少独立运行证据的条目保持“未验证”。模拟运行结果不得标成真实交易或客户生产通过。

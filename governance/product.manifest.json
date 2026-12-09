@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "workloom.product/v1",
+  "productId": "tigertest-orca",
+  "role": "industry",
+  "displayName": "TigerTest ORCA 科技情报工作台",
+  "packageName": "workloom-im",
+  "repository": "geniusdapeng-collab/tigertest-orca",
+  "defaultBundle": "trading",
+  "demoWorkspaceSlug": "tiger-trading",
+  "demoMemberNo": "MEMT001",
+  "release": {
+    "appId": "com.geniusdapeng.tigertestorca",
+    "channel": "stable",
+    "artifactPrefix": "TigerTest.ORCA",
+    "workflow": ".github/workflows/build-desktop.yml",
+    "website": "apps/site"
+  },
+  "desktop": {
+    "portOffset": 883
+  },
+  "clients": {
+    "bPc": {
+      "enabled": true,
+      "entry": "apps/web"
+    },
+    "bMobile": {
+      "enabled": true,
+      "entry": "apps/webb"
+    },
+    "cMobile": {
+      "enabled": true,
+      "entry": "apps/webc"
+    }
+  }
+}

@@ -1,0 +1,4 @@
+:root { color-scheme: dark; background: #151b17; color: #eeefe7; font: 17px/1.7 system-ui, sans-serif; }
+main { max-width: 62rem; margin: auto; padding: clamp(2rem, 12vw, 8rem) 1.25rem; }
+h1 { font-size: clamp(2rem, 5vw, 3.25rem); line-height: 1.2; }
+a { color: #c6ebad; }

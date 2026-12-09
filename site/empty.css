@@ -1,0 +1,8 @@
+:root { color-scheme: dark; background: #111613; color: #e7ede7; font: 16px/1.6 system-ui, sans-serif; }
+body { margin: 0; }
+header { background: #1b271e; border-bottom: 1px solid #415544; }
+nav, main { width: min(calc(100% - 2rem), 65rem); margin: auto; }
+nav { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; padding: 1rem 0; }
+nav a { color: #b7e3a1; padding: .35rem 0; }
+main { padding: clamp(2rem, 9vw, 6rem) 0; }
+h1 { margin: 0; font-size: clamp(1.9rem, 6vw, 3rem); }
